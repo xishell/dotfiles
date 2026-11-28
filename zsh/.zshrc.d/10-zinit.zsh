@@ -9,6 +9,7 @@ fi
 if [ -s "${ZINIT_HOME}/zinit.zsh" ]; then
     source "${ZINIT_HOME}/zinit.zsh"
 fi
+(( $+functions[zinit] )) || return 0
 
 # pure prompt (colours: 11-prompt.zsh, generated from theme/palette.toml)
 zinit ice compile'(pure|async).zsh' pick'async.zsh' src'pure.zsh'

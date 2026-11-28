@@ -1,11 +1,13 @@
 # direnv 2.37 ignores DIRENV_LOG_FORMAT, so wrap the hook to drop its
 # loading/export noise (keeps real errors)
-eval "$(direnv hook zsh)"
-_direnv_hook() {
-  trap -- '' SIGINT
-  eval "$(direnv export zsh 2> >(grep -vE 'direnv: (loading|export )' >&2))"
-  trap - SIGINT
-}
+if (( $+commands[direnv] )); then
+  eval "$(direnv hook zsh)"
+  _direnv_hook() {
+    trap -- '' SIGINT
+    eval "$(direnv export zsh 2> >(grep -vE 'direnv: (loading|export )' >&2))"
+    trap - SIGINT
+  }
+fi
 
 # Resolve real dotfiles dir (this script may be reached via symlink)
 _zshrc_dir="${${(%):-%x}:A:h}"

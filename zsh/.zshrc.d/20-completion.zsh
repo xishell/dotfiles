@@ -3,7 +3,7 @@ if type brew &>/dev/null; then
     fpath=(/opt/homebrew/share/zsh/site-functions $fpath)
 fi
 # htb-toolkit completions (post-split — framework lives in ~/projects/htb-toolkit)
-fpath=($HOME/projects/htb-toolkit/completions $fpath)
+[ -d $HOME/projects/htb-toolkit/completions ] && fpath=($HOME/projects/htb-toolkit/completions $fpath)
 
 # Load completions
 autoload -Uz compinit && compinit
@@ -16,7 +16,7 @@ autoload -Uz _htb-setup   2>/dev/null && compdef _htb-setup   htb-setup
 autoload -Uz _htb-update  2>/dev/null && compdef _htb-update  htb-update
 
 # Replay zinit-queued completions after compinit
-zinit cdreplay -q
+(( $+functions[zinit] )) && zinit cdreplay -q
 
 # Completion styling
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'

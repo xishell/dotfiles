@@ -1,5 +1,5 @@
 # Shell integrations
-eval "$(fzf --zsh)"
+(( $+commands[fzf] )) && eval "$(fzf --zsh)"
 
 # navi cheatsheets, ctrl-g pulls up the interactive picker
 if command -v navi &>/dev/null; then
@@ -7,10 +7,12 @@ if command -v navi &>/dev/null; then
 fi
 # Claude Code expects standard `cd` semantics; zoxide's fuzzy-jump on
 # missing paths leaves the agent in unexpected dirs.
-if [ -z "$CLAUDECODE" ]; then
-    eval "$(zoxide init --cmd cd zsh)"
-else
-    eval "$(zoxide init zsh)"
+if (( $+commands[zoxide] )); then
+    if [ -z "$CLAUDECODE" ]; then
+        eval "$(zoxide init --cmd cd zsh)"
+    else
+        eval "$(zoxide init zsh)"
+    fi
 fi
 
 # auto-start tmux, skipped in IDE terminals, nested sessions, kitty and shells
