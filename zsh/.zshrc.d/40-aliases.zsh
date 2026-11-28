@@ -15,7 +15,6 @@ alias lat="eza -GTa --classify=auto --color=auto --icons=auto"
 # Tools
 alias vim="nvim"
 alias lg="lazygit"
-alias nvx='NVIM_APPNAME=nvimx nvim'
 alias cat="bat --paging=never"
 alias find="fd"
 
