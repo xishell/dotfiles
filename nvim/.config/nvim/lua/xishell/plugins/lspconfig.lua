@@ -8,9 +8,6 @@ return {
     "williamboman/mason-lspconfig.nvim",
   },
   config = function()
-    -- 0) Mason first
-    require("mason").setup()
-
     -- 1) Cache modules
     local mason_lspconfig = require("mason-lspconfig")
 
@@ -30,8 +27,8 @@ return {
           {"n","<leader>cD","<cmd>lua vim.diagnostic.setqflist()<CR>","Workspace diagnostics"},
 
           {"n","K","<cmd>lua vim.lsp.buf.hover()<CR>","HoverDocumentation"},
-          {"n","[d","<cmd>lua vim.diagnostic.goto_prev()<CR>","Prev diagnostic"},
-          {"n","]d","<cmd>lua vim.diagnostic.goto_next()<CR>","Next diagnostic"},
+          {"n","[d","<cmd>lua vim.diagnostic.jump({ count = -1, float = true })<CR>","Prev diagnostic"},
+          {"n","]d","<cmd>lua vim.diagnostic.jump({ count = 1, float = true })<CR>","Next diagnostic"},
           {"n","gD","<cmd>lua vim.lsp.buf.declaration()<CR>","GotoDeclaration"},
           {"n","gI","<cmd>lua vim.lsp.buf.incoming_calls()<CR>","IncomingCalls"},
           {"n","gO","<cmd>lua vim.lsp.buf.outgoing_calls()<CR>","OutgoingCalls"},
@@ -113,7 +110,7 @@ return {
       -- iwyu mode adds the declaring header even when already visible transitively
       cmd = {
         "clangd",
-        "--query-driver=/opt/homebrew/bin/arm-none-eabi-*",
+        "--query-driver=/opt/homebrew/bin/arm-none-eabi-*,/usr/bin/arm-none-eabi-*",
         "--header-insertion=never",
       },
       filetypes = { "c", "cpp", "objc", "objcpp", "cuda", "proto" }, -- no asm, riscv files go elsewhere
