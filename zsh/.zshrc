@@ -29,6 +29,3 @@ if [ -n "$_zshrc_os" ]; then
 fi
 
 unset _f _zshrc_dir _zshrc_os
-
-# ccache for ESP-IDF builds
-export IDF_CCACHE_ENABLE=1

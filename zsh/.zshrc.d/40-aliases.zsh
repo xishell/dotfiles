@@ -30,7 +30,6 @@ alias gl="git log --graph --all --pretty=format:'%C(magenta)%h %C(white) %an  %a
 alias myip="curl -s ifconfig.me"
 
 # System
-alias brewup="brew update && brew upgrade && brew cleanup"
 alias ports="lsof -i -P -n | grep LISTEN"
 alias wx="curl 'wttr.in/?M'"
 

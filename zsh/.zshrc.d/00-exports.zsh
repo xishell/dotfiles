@@ -17,3 +17,6 @@ export MANPAGER="sh -c 'col -bx | bat -l man --style=plain --paging=always'"
 export MANROFFOPT="-c"
 # bat pager, no --mouse so terminal keeps native text selection
 export BAT_PAGER="less -R"
+
+# ccache for esp-idf builds
+export IDF_CCACHE_ENABLE=1
