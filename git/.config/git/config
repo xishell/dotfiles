@@ -25,7 +25,6 @@
 	gpgsign = true
 [core]
     compression = 9
-    whitespace = error
     preloadindex = true
     pager = delta
 [interactive]
@@ -36,6 +35,8 @@
 # Ember colours for delta (generated from theme/palette.toml)
 [include]
     path = ~/.config/git/delta-ember.gitconfig
+[apply]
+    whitespace = error
 [init]
 	defaultBranch = main
 [push]
@@ -43,7 +44,6 @@
     default = current
     followTags = true
 [pull]
-    default = current
     rebase = true
 [branch]
     sort = -committerdate
