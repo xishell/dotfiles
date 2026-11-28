@@ -1,45 +1,71 @@
 #!/usr/bin/env bash
-# Bootstrap the CachyOS + Hyprland "Hearth" desktop from this repo.
-#   ./install.sh            packages, theme, stow, user services
+# Bootstrap this repo on CachyOS (Hyprland "Hearth" desktop) or macOS.
+#   ./install.sh            packages, theme, links, user services
 #   ./install.sh --no-pkgs  skip the paru sync
-# macOS / servers: stow packages by hand instead (see README.md).
+#   ./install.sh --link     only stow + dir links (what hooks/post-merge runs)
 set -euo pipefail
 cd "$(dirname "$0")"
 
-# Shared (mac + linux) and Linux-only stow packages
-SHARED=(zsh nvim tmux git kitty lazygit bat btop scripts claude)
-LINUX=(hypr ironbar walker elephant mako swayosd mangohud gtk qt6ct quickshell audio couch verimark)
-# Apps that save by rename-over-file: link the whole config dir instead of stowing files
-DIRLINK=(openxlr/.config/openxlr opendeck/.config/opendeck)
+SHARED=(zsh nvim tmux git kitty ghostty lazygit bat btop scripts claude latexmk markdownlint)
+case "$(uname -s)" in
+Linux)
+    OS=linux
+    PKGS=("${SHARED[@]}" hypr ironbar walker elephant mako swayosd mangohud gtk qt6ct quickshell audio couch verimark)
+    # apps that save by rename-over-file get their whole config dir linked
+    DIRLINK=(openxlr/.config/openxlr opendeck/.config/opendeck)
+    ;;
+Darwin)
+    OS=macos
+    PKGS=("${SHARED[@]}" aerospace sketchybar)
+    DIRLINK=(karabiner/.config/karabiner)
+    ;;
+*) echo "unsupported OS: $(uname -s)" >&2; exit 1 ;;
+esac
 
-if [[ ${1:-} != --no-pkgs ]]; then
+link() {
+    for pkg in "${PKGS[@]}"; do
+        [[ -d $pkg ]] && stow --restow "$pkg"
+    done
+    for src in "${DIRLINK[@]}"; do
+        dst="$HOME/${src#*/}"
+        [[ -L $dst ]] && continue
+        [[ -e $dst ]] && mv "$dst" "$dst.pre-dotfiles"
+        mkdir -p "$(dirname "$dst")" && ln -s "$PWD/$src" "$dst"
+    done
+}
+
+if [[ ${1:-} == --link ]]; then
+    link
+    exit 0
+fi
+
+if [[ $OS == linux && ${1:-} != --no-pkgs ]]; then
     command -v paru >/dev/null || { echo "install paru first (CachyOS: pacman -S paru)"; exit 1; }
     grep -hv '^\s*\(#\|$\)' pkglist.txt | sudo pacman -S --needed -
     grep -hv '^\s*\(#\|$\)' pkglist-aur.txt | paru -S --needed --aur -
 fi
 
-# Colours: every themed config is generated from theme/palette.toml
-theme/ember
+# generated files are committed, so a machine without cargo still gets the theme
+if command -v cargo >/dev/null; then theme/ember; else echo "cargo missing: using committed theme files"; fi
 
-for pkg in "${SHARED[@]}" "${LINUX[@]}"; do
-    [[ -d $pkg ]] && stow --restow "$pkg"
-done
-for src in "${DIRLINK[@]}"; do
-    dst="$HOME/${src#*/}"
-    [[ -L $dst ]] && continue
-    [[ -e $dst ]] && mv "$dst" "$dst.pre-dotfiles"
-    mkdir -p "$(dirname "$dst")" && ln -s "$PWD/$src" "$dst"
-done
+link
+git config core.hooksPath hooks
 
-# bat reads themes from a cache; btop's own btop.conf (not tracked) picks the theme
+# bat reads themes from a cache
 command -v bat >/dev/null && bat cache --build >/dev/null
-[ -f "$HOME/.config/btop/btop.conf" ] && sed -i 's/^color_theme = .*/color_theme = "ember"/' "$HOME/.config/btop/btop.conf"
 
-# MangoHud.conf is a regular file the `hud` script rewrites from layouts/; start with "off"
-[ -e "$HOME/.config/MangoHud/MangoHud.conf" ] || scripts/.local/bin/hud off
+if [[ $OS == linux ]]; then
+    # btop.conf is untracked and picks the theme
+    [ -f "$HOME/.config/btop/btop.conf" ] && sed -i 's/^color_theme = .*/color_theme = "ember"/' "$HOME/.config/btop/btop.conf"
 
-systemctl --user daemon-reload
-for unit in hyprpolkitagent.service elephant.service walker.service; do
-    systemctl --user list-unit-files "$unit" >/dev/null 2>&1 && systemctl --user enable --now "$unit" || true
-done
-echo "done. Root-owned files: system/install.sh (diff), then --apply. Log out and pick the Hyprland (uwsm) session."
+    # hud rewrites MangoHud.conf from layouts/, start with "off"
+    [ -e "$HOME/.config/MangoHud/MangoHud.conf" ] || scripts/.local/bin/hud off
+
+    systemctl --user daemon-reload
+    for unit in hyprpolkitagent.service elephant.service walker.service \
+                keyring-tpm-unlock.service shairport-sync.service wave-xlr-recover.service; do
+        systemctl --user list-unit-files "$unit" >/dev/null 2>&1 && systemctl --user enable "$unit" || true
+    done
+    systemctl --user start hyprpolkitagent.service elephant.service walker.service || true
+    echo "done. Root-owned files: system/install.sh (diff), then --apply. Log out and pick the Hyprland (uwsm) session."
+fi
