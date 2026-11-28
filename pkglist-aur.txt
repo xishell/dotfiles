@@ -2,7 +2,6 @@
 1password
 1password-cli
 apple_cursor
-fluxer-git
 lib32-gst-plugins-base
 lib32-gst-plugins-good
 lug-helper
@@ -31,3 +30,8 @@ elephant-clipboard-bin
 elephant-menus-bin
 grimblast-git
 bibata-cursor-theme-bin
+bolt-launcher
+cdecl-pjl
+freeze-bin
+google-chrome
+sidra-bin

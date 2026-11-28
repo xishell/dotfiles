@@ -301,3 +301,9 @@ gamescope
 uwsm
 libfprint
 impala
+chromium
+dotnet-sdk
+dotnet-targeting-pack
+stress-ng
+syncthing
+wireguard-tools
