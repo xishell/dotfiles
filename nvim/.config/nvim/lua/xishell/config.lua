@@ -27,7 +27,7 @@ M.config = vim.deepcopy(M.defaults)
 --- Merge user configuration with defaults
 ---@param user_config table
 function M.setup(user_config)
-  M.config = vim.tbl_deep_extend("force", M.defaults, user_config or {})
+  M.config = vim.tbl_deep_extend("force", M.config, user_config or {})
 end
 
 --- Get a config value by dot-notation path
