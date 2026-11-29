@@ -1,0 +1,14 @@
+[Unit]
+Description=Couch mode controller listener (L3 + R3)
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/couch listen
+# switches and steam started from a pad must outlive a listener restart
+KillMode=process
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,13 @@
+[Unit]
+Description=Quickshell panel (%i)
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/qs -c %i
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target
+DefaultInstance=mixer

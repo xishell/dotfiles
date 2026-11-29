@@ -1,0 +1,14 @@
+[Unit]
+Description=Ironbar status bar
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/ironbar
+# chips read ironvars that a fresh ironbar starts without
+ExecStartPost=/bin/sh -c 'sleep 3; couch barsync; notif barsync; awake barsync; true'
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target
