@@ -1703,6 +1703,7 @@ def listen_sdl(cfg):
                 log("Listener: " + msg)
                 if "disconnected" in msg:
                     down_at = None
+                    held.clear()    # a pad that left with L3 down would arm a one-button toggle
             b = pads.button_event(ev)
             if b and (b[0], b[1]) in want and matching(b[3]):
                 (held.add if b[2] else held.discard)((b[0], b[1]))
