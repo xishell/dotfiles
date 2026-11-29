@@ -1,11 +1,11 @@
 # hypr
 
-Hyprland 0.56, Lua config (`hl.*` API). `hyprland.lua` requires the modules in order.
+Hyprland 0.57, Lua config (`hl.*` API). `hyprland.lua` requires the modules in order.
 
 ```
 .config/hypr/
 ├── hyprland.lua         entry point
-├── hypridle.conf        lock at 5 min, screen off 1 s later
+├── hypridle.conf        lock at 5 min, screen off 3 s later
 ├── hyprlock.conf        lock screen (fingerprint + password)
 ├── hyprpaper.conf       wallpaper (wall/, rendered by theme/ember)
 ├── hyprsunset.conf      night light profiles
@@ -26,7 +26,7 @@ Apps are launched through `uwsm app --` so each gets its own systemd scope (need
 
 ## Autostart
 
-ironbar · mako · swayosd · quickshell (`mixer`, `media`) · `couch listen` · hyprpaper · hyprsunset · cliphist · gnome-keyring (secrets).
+ironbar · mako · swayosd · quickshell (`mixer`, `media`) · `couch listen` · hyprsunset · gnome-keyring (secrets). hyprpaper and hypridle run as user units.
 Polkit agent: `hyprpolkitagent.service` (systemd user unit).
 
 ## Keybinds
@@ -90,7 +90,6 @@ Mod = `Super`.
 | `Mod F11` | Steam Big Picture |
 | `Mod F10` | MangoHud: off → fps → compact → full |
 | `Mod F9` | game clip start/stop |
-| `Mod Shift G` | gaming mode toggle |
 
 ## Hardware assumptions
 

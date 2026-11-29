@@ -66,9 +66,9 @@ Prefix: `ctrl+a`. One action, then back to normal (`esc` cancels, `ctrl+a ctrl+a
 ## Settings
 
 - Layouts: `splits`, `stack`. Tab bar at the bottom.
-- Copy on select. No close confirmation.
+- Copy on select. Close asks only when something is still running.
 - Bell: no sound; the window/tab is flagged instead.
 - Notification when a command over 15 s finishes in an unfocused window.
 - Scrollback 20 000 lines.
-- Remote control over a per-instance socket (`/tmp/kitty-<pid>`), needed by `nav.py` and the session picker.
+- Remote control over a per-instance socket (`/tmp/kitty-<pid>`), needed by smart-splits.nvim and the session picker.
 - nvim gets `ctrl+hjkl` itself (`IS_NVIM`), and hands off at its edges the same way.
