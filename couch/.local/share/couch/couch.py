@@ -172,24 +172,32 @@ def load_config():
     return cfg
 
 
-def read_mode():
+def boot_id():
     try:
-        return json.loads(STATE_FILE.read_text(encoding="utf-8")).get("mode", "desk")
-    except (OSError, ValueError):
-        return "desk"
+        return Path("/proc/sys/kernel/random/boot_id").read_text().strip()
+    except OSError:
+        return ""
 
 
 def read_state():
     try:
-        return json.loads(STATE_FILE.read_text(encoding="utf-8"))
+        data = json.loads(STATE_FILE.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
+    # sofa state from before a reboot would bring up the tv layout on a dark tv
+    if data.get("boot") not in (None, boot_id()):
+        return {}
+    return data
+
+
+def read_mode():
+    return read_state().get("mode", "desk")
 
 
 def write_mode(mode, notify=False, **extra):
     """notify: only the final write of a switch - sofa and desk also write the mode before
     the Hyprland reload (which reads it), and each write used to pop its own card."""
-    data = {"mode": mode, "since": time.time(), **extra}
+    data = {"mode": mode, "since": time.time(), "boot": boot_id(), **extra}
     write_json(STATE_FILE, data)
     bar_sync(mode)
     if notify:
