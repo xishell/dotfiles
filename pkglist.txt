@@ -286,7 +286,6 @@ xdg-desktop-portal-hyprland
 xdg-desktop-portal-gtk
 hyprpolkitagent
 wl-clipboard
-cliphist
 greetd
 greetd-tuigreet
 mako

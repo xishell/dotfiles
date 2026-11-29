@@ -23,9 +23,6 @@ hl.on("hyprland.start", function()
     -- hyprpaper comes from its enabled user unit
     hl.exec_cmd("hyprsunset")
 
-    -- Clipboard history
-    hl.exec_cmd("wl-paste --watch cliphist store")
-
     -- Screen sharing / secrets
     hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
     hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
