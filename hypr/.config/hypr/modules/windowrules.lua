@@ -137,13 +137,6 @@ hl.window_rule({
     idle_inhibit = "focus",
 })
 
--- Keep system awake while fullscreen media plays
-hl.window_rule({
-    name  = "media-idle-inhibit",
-    match = { class = "^(mpv|vlc|firefox)$" },
-    idle_inhibit = "fullscreen",
-})
-
 -- Scratchpads (`scratch`, Super+` / Super+Y / Super+D): each app opens on its own
 -- special workspace and slides over the current one. Floating so they don't reflow.
 hl.window_rule({
