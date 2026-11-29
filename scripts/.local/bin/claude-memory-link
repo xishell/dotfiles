@@ -43,7 +43,11 @@ while IFS=$'\t' read -r key name; do
                     rm -- "$f"
                 fi
             elif [[ -e $dst/$b ]]; then
-                cmp -s -- "$f" "$dst/$b" && run rm -- "$f" || run mv -- "$f" "$dst/${b%.md}-$(hostname -s).md"
+                if cmp -s -- "$f" "$dst/$b"; then
+                    run rm -- "$f"
+                else
+                    run mv -- "$f" "$dst/${b%.md}-$(hostname -s).md"
+                fi
             else
                 run mv -- "$f" "$dst/$b"
             fi
