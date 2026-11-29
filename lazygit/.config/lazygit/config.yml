@@ -40,6 +40,6 @@ gui:
     markedBaseCommitBgColor: ["#2a2d33"]
     unstagedChangesColor: ["#ff6e5e"]
     defaultFgColor: ["#e2e4ea"]
-  authorColors:
-    "*": "#b87af2"
+    authorColors:
+      "*": "#b87af2"
 # ember:end

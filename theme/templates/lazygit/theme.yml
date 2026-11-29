@@ -12,5 +12,5 @@ gui:
     markedBaseCommitBgColor: ["{{ surface }}"]
     unstagedChangesColor: ["{{ red }}"]
     defaultFgColor: ["{{ fg }}"]
-  authorColors:
-    "*": "{{ magenta }}"
+    authorColors:
+      "*": "{{ magenta }}"
