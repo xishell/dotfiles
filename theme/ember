@@ -6,10 +6,9 @@ cargo build --release --quiet --manifest-path "$here/gen/Cargo.toml"
 out=$("$here/gen/target/release/ember-gen" --root "$here/.." "$@") || { status=$?; printf '%s\n' "$out"; exit $status; }
 [ -n "$out" ] && printf '%s\n' "$out"
 
-# Re-stow the packages that got files: with --no-folding a new file needs its own link
-if [ "$1" != --check ] && command -v stow >/dev/null; then
-    pkgs=$(printf '%s\n' "$out" | sed -n 's|^wrote  \([^/]*\)/.*|\1|p' | sort -u)
-    [ -n "$pkgs" ] && (cd "$here/.." && stow --restow $pkgs)
+# --no-folding gives new files no link until a restow, install.sh knows this OS's packages
+if [ "$1" != --check ] && command -v stow >/dev/null && printf '%s\n' "$out" | grep -q '^wrote  '; then
+    "$here/../install.sh" --link
 fi
 
 # Wallpapers: re-render when the palette or generator is newer than the PNG
@@ -21,7 +20,9 @@ for size in 3440x1440 3840x2160; do
         command -v rsvg-convert >/dev/null || { echo "rsvg-convert missing (librsvg): wallpapers not rendered"; exit 0; }
         svg="$(mktemp -d)/wall.svg"
         python3 -I "$here/wallpaper/gen.py" "${size%x*}" "${size#*x}" "$svg" >/dev/null
-        rsvg-convert "$svg" -o "$png" && rm -rf "$(dirname "$svg")"
+        rsvg-convert "$svg" -o "$png"; status=$?
+        rm -rf "$(dirname "$svg")"
+        [ "$status" -eq 0 ] || { echo "rsvg-convert failed: $png not rendered" >&2; exit "$status"; }
         echo "wrote  ${png#"$here/../"}"
     fi
 done
