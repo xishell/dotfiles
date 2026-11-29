@@ -252,6 +252,11 @@ def night_light(mode):
     back on in desk mode, where hyprsunset.conf picks the profile for the time of day."""
     if IS_WIN or not shutil.which("hyprsunset"):
         return
+    unit = run(["systemctl", "--user", "is-enabled", "--quiet", "hyprsunset.service"], timeout=3)
+    if unit is not None and unit.returncode == 0:
+        # pkill would be undone by Restart=, Popen would bypass the unit
+        run(["systemctl", "--user", "stop" if mode == "sofa" else "start", "hyprsunset.service"], timeout=5)
+        return
     running = run(["pgrep", "-x", "hyprsunset"], timeout=3)
     if mode == "sofa":
         run(["pkill", "-x", "hyprsunset"], timeout=3)
