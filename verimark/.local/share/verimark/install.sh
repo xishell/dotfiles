@@ -107,6 +107,7 @@ do_install() {
   [ -f "$SO_SRC" ] || die "library not found: $SO_SRC
      Build it first (as your normal user): ./build.sh"
   [ -x "$FPRINTD_BIN" ] || die "fprintd binary not found at $FPRINTD_BIN"
+  [ -f "$UDEV_RULE_SRC" ] || die "udev rule missing: $UDEV_RULE_SRC"
 
   # sanity: the .so must carry both drivers
   local strs; strs="$(strings "$SO_SRC" 2>/dev/null || true)"
@@ -142,7 +143,6 @@ ExecStart=$FPRINTD_BIN --no-timeout
 EOF
 
   # 4. udev rule
-  [ -f "$UDEV_RULE_SRC" ] || die "udev rule missing: $UDEV_RULE_SRC"
   log "Installing udev rule -> $UDEV_RULE_DST"
   install -m0644 "$UDEV_RULE_SRC" "$UDEV_RULE_DST"
 
