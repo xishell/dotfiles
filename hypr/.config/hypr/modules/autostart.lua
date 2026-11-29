@@ -19,8 +19,8 @@ hl.on("hyprland.start", function()
     -- Sofa mode: hold both sticks in (L3 + R3) for 1.5 s to toggle sofa / desk
     hl.exec_cmd("couch listen")
 
-    -- Wallpaper + night light (hyprsunset.conf profiles; couch stops it in sofa mode)
-    hl.exec_cmd("hyprpaper")
+    -- night light (hyprsunset.conf profiles, couch stops it in sofa mode)
+    -- hyprpaper comes from its enabled user unit
     hl.exec_cmd("hyprsunset")
 
     -- Clipboard history
