@@ -1,0 +1,6 @@
+    readonly property color bg:     "{{ base }}"
+    readonly property color fg:     "{{ fg }}"
+    readonly property color muted:  "{{ comment }}"
+    readonly property color accent: "{{ primary }}"
+    readonly property color crit:   "{{ red }}"
+    readonly property color border: "{{ overlay }}"

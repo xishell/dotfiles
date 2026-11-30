@@ -152,3 +152,15 @@ region   = true
 template = "claude/hearth.json"
 output   = "claude/.claude/themes/hearth.json"
 comment  = ""
+
+[[target]]
+template = "quickshell/palette.qml"
+output   = "quickshell/.config/quickshell/mixer/shell.qml"
+comment  = "//"
+region   = true
+
+[[target]]
+template = "quickshell/palette.qml"
+output   = "quickshell/.config/quickshell/media/shell.qml"
+comment  = "//"
+region   = true
