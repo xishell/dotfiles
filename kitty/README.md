@@ -10,8 +10,8 @@ tmux-style prefix keys, sessions, splits, custom tab bar. Shared by macOS and Li
 ├── os.macos.conf       Fira Code 14
 ├── tab_bar.py          custom tab bar, colour block generated
 ├── nav.py              ctrl+hjkl across splits → Hyprland windows
-├── scripts/            session picker (floating panel)
-└── sessions/           startup session
+├── scripts/            session picker (overlay)
+└── sessions/           startup session: main at ~
 ```
 
 `os.${KITTY_OS}.conf` is picked per OS.
@@ -37,8 +37,8 @@ Prefix: `ctrl+a`. One action, then back to normal (`esc` cancels, `ctrl+a ctrl+a
 
 | Key | Action |
 |---|---|
-| `ctrl+j` / `ctrl+s` | pick session |
-| `ctrl+n` | new session |
+| `ctrl+j` / `ctrl+s` | pick another live session (`ctrl-x` in the list kills one) |
+| `ctrl+n` | name a new session, starts at `~`; an existing name switches to it |
 | `ctrl+o` | previous session |
 | `X` | close session |
 
