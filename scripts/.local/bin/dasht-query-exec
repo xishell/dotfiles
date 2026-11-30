@@ -1,0 +1,3 @@
+#!/bin/sh
+# sqlite 3.5x line mode prints "key: val", dasht 2.4 awk parses "key = val"
+/usr/bin/dasht-query-exec "$@" | sed 's/^\( *[a-z]*\): /\1 = /'
