@@ -65,8 +65,21 @@ return {
           if vim.tbl_contains(disabled_ft, ft) then
             return nil
           end
+          -- cubemx regenerates these and vendor code keeps its own style
+          local name = vim.api.nvim_buf_get_name(bufnr)
+          if (ft == "c" or ft == "cpp") and name:match("/vendor/") then
+            return nil
+          end
+          local ioc = vim.fs.find(function(n) return n:match("%.ioc$") end,
+            { path = vim.fs.dirname(name), upward = true, type = "file" })[1]
+          if ioc then
+            local rel = name:sub(#vim.fs.dirname(ioc) + 2)
+            for _, dir in ipairs({ "Core/", "Drivers/", "Middlewares/" }) do
+              if vim.startswith(rel, dir) then return nil end
+            end
+          end
           -- Disable for very large files
-          local ok, stats = pcall(vim.loop.fs_stat, vim.api.nvim_buf_get_name(bufnr))
+          local ok, stats = pcall(vim.loop.fs_stat, name)
           if ok and stats and stats.size > 1024 * 1024 then
             return nil
           end
