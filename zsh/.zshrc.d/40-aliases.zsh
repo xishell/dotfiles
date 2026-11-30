@@ -36,3 +36,10 @@ alias wx="curl 'wttr.in/?M'"
 [ -f "$HOME/esp/esp-idf/export.sh" ] && alias get_idf='. $HOME/esp/esp-idf/export.sh'
 
 alias python=python3
+
+# stm32 uart, ctrl-t escape since kitty owns ctrl-a, first port wins on linux and macos
+stmterm() {
+  local port=( /dev/ttyACM*(N) /dev/cu.usbmodem*(N) )
+  (( $#port )) || { echo "no st-link serial port"; return 1; }
+  picocom -e t -b "${1:-115200}" "$port[1]"
+}
