@@ -26,7 +26,7 @@ Apps are launched through `uwsm app --` so each gets its own systemd scope (need
 
 ## Autostart
 
-ironbar · mako · swayosd · quickshell (`mixer`, `media`) · `couch listen` · hyprsunset · gnome-keyring (secrets). hyprpaper and hypridle run as user units.
+User units bound to `graphical-session.target`, enabled by `install.sh`: ironbar · mako · swayosd · quickshell (`mixer`, `media`) · `couch listen` · hyprsunset · hyprpaper · hypridle. gnome-keyring is socket-activated.
 Polkit agent: `hyprpolkitagent.service` (systemd user unit).
 
 ## Keybinds

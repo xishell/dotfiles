@@ -63,7 +63,10 @@ if [[ $OS == linux ]]; then
 
     systemctl --user daemon-reload
     for unit in hyprpolkitagent.service elephant.service walker.service \
-                keyring-tpm-unlock.service shairport-sync.service wave-xlr-recover.service; do
+                keyring-tpm-unlock.service shairport-sync.service wave-xlr-recover.service \
+                ironbar.service mako.service swayosd-server.service hyprpaper.service \
+                hyprsunset.service couch-listen.service \
+                quickshell@mixer.service quickshell@media.service; do
         systemctl --user list-unit-files "$unit" >/dev/null 2>&1 && systemctl --user enable "$unit" || true
     done
     systemctl --user start hyprpolkitagent.service elephant.service walker.service || true
