@@ -27,8 +27,9 @@ vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
     vim.opt_local.path:append(file_dir)
     vim.opt_local.path:append(vim.fn.fnamemodify(file_dir, ":h"))
 
-    -- :make uses meson, then the nearest Makefile above, else single-file clang
+    -- :make uses a justfile, meson, then the nearest Makefile above, else single-file clang
     local ext = vim.fn.expand("%:e")
+    local justfile = vim.fs.find({ "justfile", "Justfile", ".justfile" }, { path = file_dir, upward = true, type = "file" })[1]
     local meson_root = vim.fs.find("meson.build", { path = file_dir, upward = true, type = "file" })[1]
     local makefile = vim.fs.find("Makefile", { path = file_dir, upward = true, type = "file" })[1]
 
@@ -48,6 +49,9 @@ vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
           file_dir
         )
       end
+    elseif justfile then
+      -- -f so recipes like :make test work from any subdir
+      vim.opt_local.makeprg = "just -f " .. vim.fn.fnameescape(justfile)
     elseif meson_root then
       local meson_dir = vim.fn.fnamemodify(meson_root, ":h")
       local builddir = meson_dir .. "/builddir"
@@ -73,7 +77,7 @@ vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
     -- cubemx project: run means flash, plus host tests and the st-link uart
     local ioc = vim.fs.find(function(n) return n:match("%.ioc$") end,
       { path = file_dir, upward = true, type = "file" })[1]
-    if ioc and makefile then
+    if ioc and (justfile or makefile) then
       vim.keymap.set("n", "<leader>mf", "<cmd>w<cr><cmd>make flash<cr>", { buffer = true, desc = "Build and flash STM32" })
       vim.keymap.set("n", "<leader>mt", "<cmd>w<cr><cmd>make test<cr><cmd>cwindow<cr>", { buffer = true, desc = "Run host tests" })
       vim.keymap.set("n", "<leader>ms", function()
@@ -127,7 +131,7 @@ vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
     })
 
     -- firmware has no host binary to run, run on the board instead
-    if ioc and makefile then
+    if ioc and (justfile or makefile) then
       vim.keymap.set("n", "<leader>mr", "<cmd>w<cr><cmd>make flash<cr>", { buffer = true, desc = "Build and flash STM32" })
     end
   end,
