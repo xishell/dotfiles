@@ -63,6 +63,14 @@ vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
       vim.opt_local.makeprg = compiler .. " % -o %< -Wall -Wextra -g"
     end
 
+    -- unity prints file:line:test:PASS for every test, keep only failures in quickfix
+    -- string concat since opt:prepend splits the escaped commas in the default
+    local unity_efm = "%-G%f:%l:%*[^:]:PASS,%E%f:%l:%o:FAIL: %m,%E%f:%l:%o:FAIL"
+    if not vim.startswith(vim.bo.errorformat, unity_efm) then
+      vim.bo.errorformat = unity_efm .. "," .. vim.go.errorformat
+    end
+
+
     -- Build only
     vim.keymap.set("n", "<leader>mb", "<cmd>w<cr><cmd>make<cr>", {
       buffer = true,
