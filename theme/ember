@@ -11,18 +11,22 @@ if [ "$1" != --check ] && command -v stow >/dev/null && printf '%s\n' "$out" | g
     "$here/../install.sh" --link
 fi
 
-# Wallpapers: re-render when the palette or generator is newer than the PNG
+# mtimes mean nothing after a checkout, so a checksum decides the re-render
 [ "$1" = --check ] && exit 0
 wall="$here/../hypr/.config/hypr/wall"
+stamp="$here/wallpaper/.stamp"
+want=$(cat "$here/palette.toml" "$here/wallpaper/gen.py" | cksum)
 for size in 3440x1440 3840x2160; do
     png="$wall/ember-tokyonight_$size.png"
-    if [ ! -e "$png" ] || [ "$here/palette.toml" -nt "$png" ] || [ "$here/wallpaper/gen.py" -nt "$png" ]; then
+    if [ ! -e "$png" ] || [ "$want" != "$(cat "$stamp" 2>/dev/null)" ]; then
         command -v rsvg-convert >/dev/null || { echo "rsvg-convert missing (librsvg): wallpapers not rendered"; exit 0; }
         svg="$(mktemp -d)/wall.svg"
         python3 -I "$here/wallpaper/gen.py" "${size%x*}" "${size#*x}" "$svg" >/dev/null
-        rsvg-convert "$svg" -o "$png"; status=$?
+        rsvg-convert "$svg" -o "$png.tmp"; status=$?
         rm -rf "$(dirname "$svg")"
-        [ "$status" -eq 0 ] || { echo "rsvg-convert failed: $png not rendered" >&2; exit "$status"; }
+        [ "$status" -eq 0 ] || { rm -f "$png.tmp"; echo "rsvg-convert failed: $png not rendered" >&2; exit "$status"; }
+        mv "$png.tmp" "$png"
         echo "wrote  ${png#"$here/../"}"
     fi
 done
+printf '%s\n' "$want" > "$stamp"
