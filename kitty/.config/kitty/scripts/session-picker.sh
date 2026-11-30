@@ -1,5 +1,5 @@
 #!/bin/sh
-# tmux-style session popup, run as an overlay: session-picker.sh switch|new
+# tmux-style session popup, run as an overlay: switch to a session or name a new one
 # internal modes for fzf: list, preview NAME, kill NAME
 mode="${1:-switch}"
 sock="${KITTY_LISTEN_ON:-unix:/tmp/kitty-$KITTY_PID}"
@@ -39,17 +39,18 @@ kill)
     kt close-tab --match "session:^$2\$" >/dev/null 2>&1
     exit 0
     ;;
-new)
-    # empty list, so fzf is only a framed prompt and enter returns what was typed
-    name=$(: | fzf $style --print-query --border-label ' new session ' --prompt 'name> ' | sed -n 1p)
-    # dots and spaces would turn the session match into a regex
-    name=$(printf '%s' "$name" | tr ' .' '__')
-    ;;
 *)
-    name=$("$0" list | fzf $style --ansi --delimiter "$tab" --with-nth 2 \
+    # enter takes the highlighted session, or the typed name when nothing matches
+    out=$("$0" list | fzf $style --print-query --ansi --delimiter "$tab" --with-nth 2 \
         --border-label ' sessions ' --prompt '> ' \
         --preview "'$0' preview {1}" --preview-window 'down,40%,border-top' \
-        --bind "ctrl-x:execute-silent('$0' kill {1})+reload('$0' list)" | cut -f1)
+        --bind "ctrl-x:execute-silent('$0' kill {1})+reload('$0' list)" \
+        --bind 'ctrl-n:print-query')
+    # 130 is esc or ctrl+c, anything typed then is abandoned
+    [ $? -eq 130 ] && exit 0
+    name=$(printf '%s\n' "$out" | sed -n 2p | cut -f1)
+    # dots and spaces would turn the session match into a regex
+    [ -n "$name" ] || name=$(printf '%s\n' "$out" | sed -n 1p | tr ' .' '__')
     ;;
 esac
 [ -n "$name" ] || exit 0

@@ -37,8 +37,8 @@ Prefix: `ctrl+a`. One action, then back to normal (`esc` cancels, `ctrl+a ctrl+a
 
 | Key | Action |
 |---|---|
-| `ctrl+j` / `ctrl+s` | pick another live session (`ctrl-x` in the list kills one) |
-| `ctrl+n` | name a new session, starts at `~`; an existing name switches to it |
+| `ctrl+j` / `ctrl+s` / `ctrl+n` | session menu: enter switches to the highlighted session, a name with no match creates it at `~` |
+| in the menu | `ctrl-x` kills the highlighted session, `ctrl-n` creates the typed name even when something matches |
 | `ctrl+o` | previous session |
 | `X` | close session |
 
