@@ -1,33 +1,4 @@
--- User scripts (menu-tools, scratch, couch, ...). ly starts
--- Hyprland without a login shell, so ~/.local/bin is not on PATH otherwise.
-local home = os.getenv("HOME")
-local path = os.getenv("PATH") or "/usr/local/bin:/usr/bin"
-if not path:find(home .. "/.local/bin", 1, true) then
-    hl.env("PATH", home .. "/.local/bin:" .. path)
-end
-
--- Cursor size
-hl.env("XCURSOR_SIZE",    "24")
-hl.env("HYPRCURSOR_SIZE", "24")
-
--- Wayland-native application support
-hl.env("QT_QPA_PLATFORM",                    "wayland;xcb")
-hl.env("QT_QPA_PLATFORMTHEME",               "qt6ct")   -- Fusion + Ember palette (qt6ct/)
-hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
-hl.env("GDK_BACKEND",                        "wayland,x11")
-hl.env("SDL_VIDEODRIVER",                    "wayland")
-hl.env("CLUTTER_BACKEND",                    "wayland")
-hl.env("XDG_CURRENT_DESKTOP",                "Hyprland")
-hl.env("XDG_SESSION_TYPE",                   "wayland")
-hl.env("XDG_SESSION_DESKTOP",                "Hyprland")
-
--- Dark mode preferences
-hl.env("XCURSOR_THEME",     "win11-Dark")
-
--- Nvidia
-hl.env("LIBVA_DRIVER_NAME",          "nvidia")
-hl.env("GBM_BACKEND",                "nvidia-drm")
-hl.env("__GLX_VENDOR_LIBRARY_NAME",  "nvidia")
+-- session env lives in ~/.config/uwsm/env so systemd units get it too
 
 -- Permissions
 hl.config({

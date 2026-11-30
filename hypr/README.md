@@ -10,7 +10,7 @@ Hyprland 0.57, Lua config (`hl.*` API). `hyprland.lua` requires the modules in o
 ├── hyprpaper.conf       wallpaper (wall/, rendered by theme/ember)
 ├── hyprsunset.conf      night light profiles
 └── modules/
-    ├── env.lua          cursor, Qt/GDK Wayland, NVIDIA
+    ├── env.lua          permissions (session env is in uwsm/env)
     ├── monitors.lua     DP-1 3440x1440@160, 10-bit, cm=edid; TV in sofa mode
     ├── look_and_feel.lua  gaps 5/10, border 2 (gradient), rounding 10, master layout
     ├── palette.lua      generated colours (theme/)
@@ -94,6 +94,6 @@ Mod = `Super`.
 ## Hardware assumptions
 
 - DP-1 LG UltraGear 3440x1440 (wide gamut, `cm=edid`)
-- NVIDIA (`env.lua`, `environment.d/10-nvidia-gbm.conf`)
+- NVIDIA (`~/.config/uwsm/env`)
 - `gbswe` keyboard layout
 - Razer mouse at 1600 DPI (udev, `system/`)
