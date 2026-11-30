@@ -1,4 +1,4 @@
-new_tab numir
+new_tab main
 layout splits
-cd ~/projects/numir
+cd ~
 launch
