@@ -1,5 +1,5 @@
 # hl.env only reaches hyprland children, uwsm also feeds systemd units
-export XCURSOR_THEME=win11-Dark
+export XCURSOR_THEME=macOS
 export XCURSOR_SIZE=24
 export HYPRCURSOR_SIZE=24
 
