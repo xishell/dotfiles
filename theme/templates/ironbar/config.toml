@@ -62,7 +62,7 @@ class = "mod"
 mode = "watch"
 cmd  = "ember-bar cpu"
 tooltip = "CPU usage"
-on_click_left = "kitty -e btop"
+on_click_left = "uwsm app -- kitty -e btop"
 
 [[monitors.DP-1.end]]
 type = "script"
@@ -79,7 +79,7 @@ class = "mod"
 mode = "watch"
 cmd  = "ember-bar mem"
 tooltip = "Memory used"
-on_click_left = "kitty -e btop"
+on_click_left = "uwsm app -- kitty -e btop"
 
 [[monitors.DP-1.end]]
 type = "script"
@@ -100,7 +100,7 @@ class = "mod"
 mode = "watch"
 cmd  = "ember-bar net"
 tooltip = "Network"
-on_click_left = "kitty -e nmtui"
+on_click_left = "uwsm app -- kitty -e nmtui"
 
 [[monitors.DP-1.end]]
 type = "script"
@@ -156,7 +156,7 @@ class = "chip mod"
 label = '<span font_family="Symbols Nerd Font" size="13pt" rise="-1pt">󰍹</span> desk'
 show_if = "#couch_desk"
 tooltip = "Desk mode: Super+F12 for couch"
-on_click_left = "couch toggle"
+on_click_left = "uwsm app -- couch toggle"
 
 [[monitors.DP-1.end]]
 type  = "label"
@@ -165,7 +165,7 @@ class = "chip mod"
 label = '<span font_family="Symbols Nerd Font" size="13pt" rise="-1pt">󰒹</span> #couch_label'
 show_if = "#couch_on"
 tooltip = "Couch mode: Super+F12 for desk"
-on_click_left = "couch toggle"
+on_click_left = "uwsm app -- couch toggle"
 
 [[monitors.DP-1.end]]
 type = "tray"
