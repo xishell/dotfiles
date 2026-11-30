@@ -104,7 +104,13 @@ return {
             vim.notify(out, vim.log.levels.ERROR)
             return dap.ABORT
           end
-          return { { coreIndex = 0, rttEnabled = true, programBinary = elf } }
+          -- nearest svd in the root, an ancestor, or its tools/ gives the peripherals scope
+          local svd
+          for dir in vim.fs.parents(root .. "/x") do
+            svd = vim.fn.glob(dir .. "/*.svd", false, true)[1] or vim.fn.glob(dir .. "/tools/*.svd", false, true)[1]
+            if svd then break end
+          end
+          return { { coreIndex = 0, rttEnabled = true, programBinary = elf, svdFile = svd } }
         end,
       })
 
