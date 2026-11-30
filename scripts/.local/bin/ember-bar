@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Ironbar modules for the Hearth rice: ember-bar cpu|gpu|mem|vol|net|pad|media
-(plus `ember-bar vol-step up|down|mute`, the volume chip's scroll/click actions)
+(plus `ember-bar vol-step up|down|mute`, the volume chip's scroll/click actions,
+and `ember-bar vol-key up|down|mute`, the same with an OSD for the volume keys)
 
 Each runs forever (ironbar `script` module, mode = "watch") and prints one line of
 Pango markup per update: a Nerd Font icon in its fixed label colour, then the value,
@@ -199,6 +200,23 @@ def vol_step():
             subprocess.run(["pactl", "set-sink-volume", sink, f"{new}%"])
 
 
+def vol_key():
+    # volume keys: ember-bar vol-key up|down|mute, same target as the chip plus an osd
+    action = sys.argv[2]
+    kind, sink = vol_target()
+    if kind == "soundbar":
+        # no level of our own on the tv, default sink is all there is
+        arg = {"up": "raise", "down": "lower", "mute": "mute-toggle"}[action]
+        os.execvp("swayosd-client", ["swayosd-client", "--output-volume", arg])
+    vol_step()
+    pct, muted = wave_level() if kind == "wave" else pad_level(sink)
+    if pct is None:
+        return
+    icon = "audio-volume-muted-symbolic" if muted or pct == 0 else "audio-volume-high-symbolic"
+    subprocess.run(["swayosd-client", "--custom-icon", icon, "--custom-progress", f"{pct / 100:.2f}",
+                    "--custom-progress-text", "muted" if muted else f"{pct}%"])
+
+
 def default_iface():
     with open("/proc/net/route") as f:
         for line in f.readlines()[1:]:
@@ -256,7 +274,7 @@ def media():
 if __name__ == "__main__":
     die_with_parent()
     try:
-        {"cpu": cpu, "gpu": gpu, "mem": mem, "vol": vol, "vol-step": vol_step, "net": net, "pad": pad, "media": media}[sys.argv[1]]()
+        {"cpu": cpu, "gpu": gpu, "mem": mem, "vol": vol, "vol-step": vol_step, "vol-key": vol_key, "net": net, "pad": pad, "media": media}[sys.argv[1]]()
     except (BrokenPipeError, KeyboardInterrupt):
         # ironbar closed the pipe (bar reload/exit); leave without a traceback
         os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
