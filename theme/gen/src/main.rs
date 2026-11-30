@@ -284,24 +284,33 @@ fn run(root: &Path, check: bool) -> Result<bool, String> {
     let palette = Palette::load(&root.join("theme/palette.toml"))?;
     check_accents(&root.join("theme/palette.toml"), &palette)?;
     let targets = load_targets(&root.join("theme/targets.toml"))?;
-    let mut clean = true;
+    // render everything first so a bad template leaves no half-themed tree
+    let mut stale = Vec::new();
     for t in &targets {
         let want = expected(root, &palette, t)?;
         let path = root.join(&t.output);
-        let have = fs::read_to_string(&path).ok();
-        if have.as_deref() == Some(want.as_str()) {
-            continue;
+        if fs::read_to_string(&path).ok().as_deref() != Some(want.as_str()) {
+            stale.push((t, path, want));
         }
+    }
+    let clean = stale.is_empty();
+    for (t, path, want) in &stale {
         if check {
             println!("stale  {}", t.output);
-            clean = false;
-        } else {
-            if let Some(dir) = path.parent() {
-                fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-            }
-            fs::write(&path, &want).map_err(|e| format!("{}: {e}", path.display()))?;
-            println!("wrote  {}", t.output);
+            continue;
         }
+        if let Some(dir) = path.parent() {
+            fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+        }
+        // rename over the old file so a reader never sees a partial write
+        let tmp = path.with_extension("ember-tmp");
+        let err = |e: std::io::Error| format!("{}: {e}", path.display());
+        fs::write(&tmp, want).map_err(err)?;
+        if let Ok(meta) = fs::metadata(path) {
+            fs::set_permissions(&tmp, meta.permissions()).map_err(err)?;
+        }
+        fs::rename(&tmp, path).map_err(err)?;
+        println!("wrote  {}", t.output);
     }
     if check && clean {
         println!("all {} outputs match theme/palette.toml", targets.len());
