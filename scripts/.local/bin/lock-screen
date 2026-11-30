@@ -7,10 +7,12 @@ monitor up powered on, which lights the lock screen. That isn't input, so hyprid
 30 s "blank while locked" rule never re-arms, and the lock screen stays lit until someone
 comes back (2026-11-17 12:39 and 22:17).
 
-This watches Hyprland's event socket while hyprlock runs and turns DPMS back off
-whenever a monitor is (re)added. Real input never adds a monitor, so it doesn't fight
-mouse_move_enables_dpms / key_press_enables_dpms when you come back to unlock.
+This watches Hyprland's event socket while hyprlock runs and turns DPMS back off when
+a monitor is re-added, but only if the screens were dark when it dropped. Waking the LG
+with real input makes it drop and re-add too (FALLBACK appears in between), and blanking
+then is what made the lock screen take several seconds and a second nudge to show up.
 """
+import json
 import os
 import socket
 import subprocess
@@ -19,6 +21,7 @@ import threading
 import time
 
 SETTLE_S = 2.0      # let the re-added output finish its modeset before blanking it
+POLL_S = 0.25       # dpms sampling, a wake-up precedes the drop by about a second
 MIN_GAP_S = 10.0    # at most one blank per 10 s, so a flapping link can't loop us
 
 
@@ -27,26 +30,60 @@ def blank():
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def watch(lock: subprocess.Popen):
-    path = os.path.join(os.environ["XDG_RUNTIME_DIR"], "hypr",
-                        os.environ["HYPRLAND_INSTANCE_SIGNATURE"], ".socket2.sock")
+def hypr_dir():
+    return os.path.join(os.environ["XDG_RUNTIME_DIR"], "hypr",
+                        os.environ["HYPRLAND_INSTANCE_SIGNATURE"])
+
+
+def screens_dark():
+    """True/False for the real monitors' DPMS state, None when only FALLBACK is left."""
     s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-    s.connect(path)
+    try:
+        s.settimeout(2)
+        s.connect(os.path.join(hypr_dir(), ".socket.sock"))
+        s.sendall(b"j/monitors")
+        data = b""
+        while chunk := s.recv(65536):
+            data += chunk
+        real = [m for m in json.loads(data) if m.get("name") != "FALLBACK"]
+    except (OSError, ValueError):
+        return None
+    finally:
+        s.close()
+    return not any(m.get("dpmsStatus") for m in real) if real else None
+
+
+def watch(lock: subprocess.Popen):
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    s.connect(os.path.join(hypr_dir(), ".socket2.sock"))
+    s.settimeout(POLL_S)
     last = 0.0
+    dark = False        # last DPMS state seen while a real monitor was still there
     buf = b""
     while lock.poll() is None:
-        chunk = s.recv(4096)
-        if not chunk:
-            return
+        try:
+            chunk = s.recv(4096)
+            if not chunk:
+                return
+        except socket.timeout:
+            state = screens_dark()
+            if state is not None:
+                dark = state
+            continue
         buf += chunk
         *lines, buf = buf.split(b"\n")
         for line in lines:
-            if not line.startswith(b"monitoradded>>"):
+            if not line.startswith(b"monitoradded>>") or line.endswith(b">>FALLBACK"):
+                continue
+            name = line.decode(errors="replace")
+            if not dark:
+                print(f"lock-screen: {name} after a wake-up, leaving it on",
+                      file=sys.stderr, flush=True)
                 continue
             time.sleep(SETTLE_S)
             if lock.poll() is None and time.monotonic() - last >= MIN_GAP_S:
-                print(f"lock-screen: {line.decode(errors='replace')} while locked, "
-                      "turning DPMS off", file=sys.stderr, flush=True)
+                print(f"lock-screen: {name} while locked and dark, turning DPMS off",
+                      file=sys.stderr, flush=True)
                 blank()
                 last = time.monotonic()
 
