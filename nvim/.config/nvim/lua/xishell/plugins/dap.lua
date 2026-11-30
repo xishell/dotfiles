@@ -94,6 +94,8 @@ return {
         request = "launch",
         cwd = stm32_root,
         chip = "STM32L476RGTx",
+        -- st-link firmware older than about V2J4x cannot attach to a core in long wfi
+        connectUnderReset = true,
         flashingConfig = { flashingEnabled = true, haltAfterReset = false },
         -- top level so ABORT is honoured, build first so the flashed elf matches the buffer
         coreConfigs = function()
