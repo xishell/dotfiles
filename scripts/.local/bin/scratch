@@ -22,7 +22,7 @@ find_window() {
     hyprctl clients -j | python3 -c '
 import json, sys
 for c in json.load(sys.stdin):
-    if c["class"] == sys.argv[1]:
+    if c["class"].lower() == sys.argv[1]:
         print(c["address"], c["workspace"]["name"]); break
 ' "$class"
 }
