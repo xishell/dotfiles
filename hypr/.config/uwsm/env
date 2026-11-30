@@ -9,6 +9,8 @@ export QT_WAYLAND_DISABLE_WINDOWDECORATION=1
 export GDK_BACKEND=wayland,x11
 export SDL_VIDEODRIVER=wayland
 export CLUTTER_BACKEND=wayland
+# java awt draws blank grey windows under non-reparenting wms like hyprland
+export _JAVA_AWT_WM_NONREPARENTING=1
 
 export LIBVA_DRIVER_NAME=nvidia
 export GBM_BACKEND=nvidia-drm
