@@ -16,7 +16,7 @@
 #   sudo ./install.sh --so PATH     install a specific libfprint-2.so.2.0.0
 #   sudo ./install.sh --status      show state
 #   sudo ./install.sh --uninstall   back to stock libfprint (keeps pairing)
-#   sudo ./install.sh --purge       also delete pairing + enrolled prints
+#   sudo ./install.sh --purge       also delete pairing (prints: fprintd-delete "$USER")
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -163,7 +163,7 @@ Enroll (this triggers the one-time Linux pairing, replacing any Windows pairing)
     Unplug the VeriMark and 'fprintd-enroll' again to use the built-in reader.
 
 Revert to stock libfprint (keeps pairing):   sudo ./install.sh --uninstall
-Revert AND wipe pairing + enrolled prints:   sudo ./install.sh --purge
+Revert AND wipe the pairing:                 sudo ./install.sh --purge
 EOF
 }
 

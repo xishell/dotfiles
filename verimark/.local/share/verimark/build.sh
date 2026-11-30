@@ -47,11 +47,11 @@ for t in git sha256sum gcc meson ninja pkg-config; do
 done
 if [ "${#missing[@]}" -gt 0 ]; then
   die "missing build tools: ${missing[*]}
-     Install with: sudo dnf install -y gcc glib2-devel libgusb-devel \\
-       openssl-devel cairo-devel meson ninja-build pkgconf"
+     Install with: sudo pacman -S --needed base-devel glib2 libgusb \\
+       openssl cairo meson ninja pkgconf"
 fi
 for dep in glib-2.0 gusb libcrypto cairo; do
-  pkg-config --exists "$dep" || die "missing devel lib: $dep (see dnf line above)"
+  pkg-config --exists "$dep" || die "missing devel lib: $dep (see pacman line above)"
 done
 
 # ---- verify the pinned patch ------------------------------------------------
@@ -69,13 +69,13 @@ if [ ! -d "$SRC_DIR/.git" ]; then
   git clone --filter=blob:none "$SYNATUDORMIS_REPOSITORY" "$SRC_DIR"
 fi
 
-log "Fetching + checking out pinned base $SYNATUDORMIS_BASE_COMMIT"
-git -C "$SRC_DIR" fetch --quiet origin "$SYNATUDORMIS_BASE_COMMIT"
-
 current_tree="$(git -C "$SRC_DIR" rev-parse 'HEAD^{tree}' 2>/dev/null || echo none)"
 if [ "$current_tree" = "$FINAL_TREE" ]; then
   log "Source already prepared (patched tree $FINAL_TREE)"
 else
+  # fetch only here so a rebuild of prepared source works offline
+  log "Fetching + checking out pinned base $SYNATUDORMIS_BASE_COMMIT"
+  git -C "$SRC_DIR" fetch --quiet origin "$SYNATUDORMIS_BASE_COMMIT"
   git -C "$SRC_DIR" checkout --quiet --detach "$SYNATUDORMIS_BASE_COMMIT"
   git -C "$SRC_DIR" clean -xffdq
   log "Applying upstream Kensington patch"

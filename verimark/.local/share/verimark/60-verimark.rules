@@ -8,7 +8,5 @@
 # Install alongside libfprint's own rules, e.g.:
 #   install -m 0644 60-verimark.rules /usr/lib/udev/rules.d/
 #   udevadm control --reload-rules && udevadm trigger
-#
-# line is kept for older/non-systemd setups where uaccess isn't wired up.
 
 SUBSYSTEM=="usb", ATTR{idVendor}=="047d", ATTR{idProduct}=="00f2", TAG+="uaccess"
