@@ -735,8 +735,10 @@ def tv_desk(cfg, before=None):
 # ------------------------------------------------------------------ displays
 def hyprctl(*args):
     """hyprctl, finding the running Hyprland when started outside its session (systemd)."""
-    if not os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
-        base = Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")) / "hypr"
+    base = Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")) / "hypr"
+    sig = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")
+    # a signature inherited from a hyprland that has since exited has no socket
+    if not sig or not (base / sig / ".socket.sock").exists():
         socks = sorted(base.glob("*/.socket.sock"), key=lambda s: s.stat().st_mtime)
         if socks:
             os.environ["HYPRLAND_INSTANCE_SIGNATURE"] = socks[-1].parent.name
@@ -1237,8 +1239,11 @@ def openxlr_outputs(devices):
 
 
 def sinks():
+    """Sink names, or None when pactl failed (pipewire restarting is not an unplug)."""
     p = run(["pactl", "list", "short", "sinks"])
-    return [l.split("\t")[1] for l in (p.stdout.splitlines() if p else []) if "\t" in l]
+    if not p or p.returncode != 0:
+        return None
+    return [l.split("\t")[1] for l in p.stdout.splitlines() if "\t" in l]
 
 
 def hdmi_profile(cfg, profile):
@@ -1260,6 +1265,8 @@ def headphones_choice(cfg):
     if IS_WIN or not devices:
         return None
     present = sinks()
+    if present is None:
+        return None
     return hp if all(d in present for d in devices) else cfg["openxlr_sofa_default"]
 
 
@@ -1280,6 +1287,8 @@ def headphones_watch(cfg, busy, interval=1):
                     last = None                    # at the desk nothing follows headphones
                     continue
                 now = headphones_choice(cfg)
+                if now is None:                    # pactl gave no answer, keep the output
+                    continue
                 if last is None:                   # just entered sofa mode: sofa() picked
                     last = now                     # the output itself, only note the state
                     continue
@@ -1301,7 +1310,7 @@ def audio_sofa(cfg, choice=None):
     if not IS_WIN and devices and _openxlr_socket():
         hdmi_profile(cfg, cfg["hdmi_profile_sofa"])
         hdmi = [d for d in devices if d.startswith("alsa_output.pci")]
-        if hdmi and not wait_for(lambda: all(d in sinks() for d in hdmi), 8):
+        if hdmi and not wait_for(lambda: all(d in (sinks() or []) for d in hdmi), 8):
             log(f"  ! {hdmi[0]} didn't appear - is the TV on and showing the PC?")
         apply_trims(cfg, devices)
         log(f"Audio: sofa -> {choice}")
@@ -1338,7 +1347,7 @@ def notify(msg):
 
 def apply_trims(cfg, devices):
     """Set each present output in `devices` to its calibrated level."""
-    present = sinks()
+    present = sinks() or []
     for t in cfg["output_trims"].values():
         if t.get("sink") in devices and t["sink"] in present:
             run(["pactl", "set-sink-volume", t["sink"], f"{int(t['percent'])}%"])
@@ -1349,7 +1358,7 @@ def trim(cfg, name=None, value=None):
     trims = cfg["output_trims"]
     if not name:
         for n, t in trims.items():
-            here = "" if t["sink"] in sinks() else "   (not connected)"
+            here = "" if t["sink"] in (sinks() or []) else "   (not connected)"
             print(f"{n:12} {int(t['percent']):3d}%{here}")
         return
     if name not in trims:
@@ -1364,7 +1373,7 @@ def trim(cfg, name=None, value=None):
         raw = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
         raw.setdefault("output_trims", {})[name] = t
         write_json(CONFIG_FILE, raw, indent=2)
-        if t["sink"] in sinks():
+        if t["sink"] in (sinks() or []):
             run(["pactl", "set-sink-volume", t["sink"], f"{int(t['percent'])}%"])
     print(f"{name}: {int(t['percent'])}%")
 
@@ -1477,8 +1486,12 @@ def desk(cfg):
         # It also has to leave the PC input while the PC's 7.1 PCM stream is still open:
         # that is what keeps the soundbar from popping (see hdmi_profile_sofa in DEFAULTS;
         # closing the HDMI audio just before the switch left a smaller click, 2026-11-16).
-        tv_volume_restore(cfg, before)
-        tv_desk(cfg, before)
+        if before or not cfg["tv_ip"] or tv_on_pc_input(cfg):
+            tv_volume_restore(cfg, before)
+            tv_desk(cfg, before)
+        else:
+            # desk mode already and the tv shows something else, so it is not ours
+            log("TV: not on the PC input - leaving it alone")
         if cfg["tv_ip"] and not IS_WIN:
             time.sleep(1.0)             # the TV is on its other input (or off) by now
         audio_desk(cfg)
