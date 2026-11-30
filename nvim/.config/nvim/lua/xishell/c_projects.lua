@@ -70,6 +70,20 @@ vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
       vim.bo.errorformat = unity_efm .. "," .. vim.go.errorformat
     end
 
+    -- cubemx project: run means flash, plus host tests and the st-link uart
+    local ioc = vim.fs.find(function(n) return n:match("%.ioc$") end,
+      { path = file_dir, upward = true, type = "file" })[1]
+    if ioc and makefile then
+      vim.keymap.set("n", "<leader>mf", "<cmd>w<cr><cmd>make flash<cr>", { buffer = true, desc = "Build and flash STM32" })
+      vim.keymap.set("n", "<leader>mt", "<cmd>w<cr><cmd>make test<cr><cmd>cwindow<cr>", { buffer = true, desc = "Run host tests" })
+      vim.keymap.set("n", "<leader>ms", function()
+        local port = vim.fn.glob("/dev/ttyACM*", false, true)[1] or vim.fn.glob("/dev/cu.usbmodem*", false, true)[1]
+        if not port then return vim.notify("no st-link serial port", vim.log.levels.WARN) end
+        -- ctrl-t escape since kitty owns ctrl-a, ctrl-t ctrl-x quits
+        vim.cmd("botright 12split | terminal picocom -e t -b 115200 " .. port)
+        vim.cmd("startinsert")
+      end, { buffer = true, desc = "STM32 serial monitor" })
+    end
 
     -- Build only
     vim.keymap.set("n", "<leader>mb", "<cmd>w<cr><cmd>make<cr>", {
@@ -111,6 +125,11 @@ vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
       buffer = true,
       desc = "Build and run C/C++ file",
     })
+
+    -- firmware has no host binary to run, run on the board instead
+    if ioc and makefile then
+      vim.keymap.set("n", "<leader>mr", "<cmd>w<cr><cmd>make flash<cr>", { buffer = true, desc = "Build and flash STM32" })
+    end
   end,
 })
 
