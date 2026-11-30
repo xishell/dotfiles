@@ -9,10 +9,11 @@ if [ -z "$SSID" ]; then
     sketchybar --set "$NAME" \
         icon="$WIFI_DISCONNECTED" \
         icon.color="$RED" \
-        label="Off"
+        label="Off" \
+        label.drawing=on
 else
     sketchybar --set "$NAME" \
         icon="$WIFI_CONNECTED" \
-        icon.color="$WHITE"
-    # label="$SSID"
+        icon.color="$WHITE" \
+        label.drawing=off
 fi
