@@ -24,22 +24,24 @@ while IFS=$'\t' read -r key name; do
     [[ -z $key || $key == \#* ]] && continue
     src=$projects/$key/memory
     dst=$shared/$name
-    run mkdir -p -- "$dst"
     if [[ -L $src ]]; then
         [[ $(readlink -- "$src") == "$dst" ]] && continue
         echo "$key: linked elsewhere ($(readlink -- "$src")), skipped" >&2
         continue
     fi
     echo "$key → $name"
+    run mkdir -p -- "$dst"
     if [[ -d $src ]]; then
         for f in "$src"/* "$src"/.[!.]*; do
             [[ -e $f ]] || continue
             b=$(basename -- "$f")
             if [[ $b == MEMORY.md ]]; then
-                # Append index lines the shared one doesn't have yet.
-                if $dry; then echo "  would merge MEMORY.md"; else
-                    touch -- "$dst/MEMORY.md"
-                    grep -vxF -f "$dst/MEMORY.md" -- "$f" >> "$dst/MEMORY.md" || true
+                # only "- [" entries so local headings stay out of the shared index
+                new=$(grep -e '^- \[' -- "$f" | { [[ -f $dst/MEMORY.md ]] && grep -vxF -f "$dst/MEMORY.md" || cat; } || true)
+                if $dry; then
+                    echo "  would merge MEMORY.md (+$(grep -c . <<<"$new") entries)"
+                else
+                    [[ -n $new ]] && printf '%s\n' "$new" >> "$dst/MEMORY.md"
                     rm -- "$f"
                 fi
             elif [[ -e $dst/$b ]]; then
