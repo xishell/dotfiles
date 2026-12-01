@@ -2,7 +2,7 @@
 # Bootstrap this repo on CachyOS (Hyprland "Hearth" desktop) or macOS.
 #   ./install.sh            packages, theme, links, user services
 #   ./install.sh --no-pkgs  skip the paru sync
-#   ./install.sh --link     only stow + dir links (what hooks/post-merge runs)
+#   ./install.sh --link     stow, dir links, claude settings merge (hooks/post-merge)
 set -euo pipefail
 cd "$(dirname "$0")"
 
