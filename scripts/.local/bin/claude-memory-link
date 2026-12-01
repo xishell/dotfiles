@@ -15,7 +15,9 @@ dry=false
 [[ ${1:-} == --dry-run ]] && dry=true
 projects=$HOME/.claude/projects
 shared=$HOME/.claude-sync/memory
-map=$HOME/.claude-sync/map-$(hostname -s).tsv
+# macos hostname -s follows the network, LocalHostName stays put
+host=$(scutil --get LocalHostName 2>/dev/null || hostname -s)
+map=$HOME/.claude-sync/map-$host.tsv
 [[ -f $map ]] || { echo "no map: $map" >&2; exit 1; }
 
 run() { if $dry; then echo "  would: $*"; else "$@"; fi; }
@@ -48,7 +50,7 @@ while IFS=$'\t' read -r key name; do
                 if cmp -s -- "$f" "$dst/$b"; then
                     run rm -- "$f"
                 else
-                    run mv -- "$f" "$dst/${b%.md}-$(hostname -s).md"
+                    run mv -- "$f" "$dst/${b%.md}-$host.md"
                 fi
             else
                 run mv -- "$f" "$dst/$b"
