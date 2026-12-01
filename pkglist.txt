@@ -100,6 +100,7 @@ iptables
 iwd
 jdk21-openjdk
 jfsutils
+jq
 keyd
 kicad
 less

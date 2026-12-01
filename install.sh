@@ -32,6 +32,19 @@ link() {
         [[ -e $dst ]] && mv "$dst" "$dst.pre-dotfiles"
         mkdir -p "$(dirname "$dst")" && ln -s "$PWD/$src" "$dst"
     done
+    merge_claude_settings
+}
+
+# claude renames over settings.json, so a stow link would break on save
+merge_claude_settings() {
+    local src=claude/.claude/settings.json dst=$HOME/.claude/settings.json
+    command -v jq >/dev/null || { echo "jq missing: skipping claude settings merge" >&2; return; }
+    mkdir -p "$(dirname "$dst")"
+    # old installs still have the stow link, start from its target
+    if [[ -L $dst ]]; then cp "$dst" "$dst.tmp" && mv "$dst.tmp" "$dst"; fi
+    [[ -e $dst ]] || echo '{}' >"$dst"
+    # repo keys win, machine-only keys like autoMode stay put
+    jq -s '.[0] * .[1]' "$dst" "$src" >"$dst.tmp" && mv "$dst.tmp" "$dst"
 }
 
 if [[ ${1:-} == --link ]]; then
