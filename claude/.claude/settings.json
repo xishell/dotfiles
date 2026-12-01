@@ -11,8 +11,8 @@
     "pyright-lsp@claude-plugins-official": true
   },
   "tui": "fullscreen",
-  "theme": "custom:hearth",
-  "switchModelsOnFlag": false,
+  "theme": "auto",
+  "switchModelsOnFlag": true,
   "agentPushNotifEnabled": true,
   "extraKnownMarketplaces": {
     "cloudflare": {
