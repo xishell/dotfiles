@@ -43,8 +43,15 @@ merge_claude_settings() {
     # old installs still have the stow link, start from its target
     if [[ -L $dst ]]; then cp "$dst" "$dst.tmp" && mv "$dst.tmp" "$dst"; fi
     [[ -e $dst ]] || echo '{}' >"$dst"
-    # repo keys win, machine-only keys like autoMode stay put
-    jq -s '.[0] * .[1]' "$dst" "$src" >"$dst.tmp" && mv "$dst.tmp" "$dst"
+    # repo only fills missing keys so ui changes survive a pull
+    jq -s '.[1] * .[0]' "$dst" "$src" >"$dst.tmp" && mv "$dst.tmp" "$dst"
+    # surface keys the live file overrides so they get synced by hand
+    jq -rn --slurpfile live "$dst" --slurpfile repo "$src" '
+        $repo[0] | paths(type | IN("object", "array") | not) as $p
+        | ($live[0] | getpath($p)) as $l
+        | select($l != getpath($p))
+        | "claude settings drift: \($p | map(tostring) | join(".")) (live \($l | tojson), repo \(getpath($p) | tojson))"
+    ' >&2
 }
 
 if [[ ${1:-} == --link ]]; then
